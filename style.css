@@ -1,0 +1,1072 @@
+/* =========================================
+   VARIABLES & BASE RESET
+========================================= */
+:root {
+    --bg-chili: #9B111E;
+    --bg-chili-dark: #6E0913;
+    --red-timer: #8E0E1A;
+    --chili-text: #4A0710;
+    --chili-text-deep: #5E0B16;
+    --gold: #D4AF5A;
+    --gold-bright: #E3BE6B;
+    --gold-card: #B38938;
+    --gold-dark: #8C6824;
+    --cream: #F5E3C3;
+    --soft-white: #FBF6EE;
+
+    --font-script: 'Great Vibes', cursive;
+    --font-serif: 'Cinzel', serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+body {
+    background-color: var(--bg-chili);
+    color: var(--soft-white);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    line-height: 1.7;
+    position: relative;
+}
+
+/* Background penuh layar agak meredup sedang (tanpa gap atas saat scroll di HP) */
+.fixed-bg {
+    position: fixed;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background-color: var(--bg-chili-dark);
+    background-image:
+        linear-gradient(rgba(75, 5, 12, 0.30), rgba(45, 2, 7, 0.40)),
+        url('bge.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================
+   EFEK BUNGA / KELOPAK MAWAR JATUH
+========================================= */
+.rose-petals-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 6;
+}
+
+.rose-petal {
+    position: absolute;
+    top: -40px;
+    width: var(--petal-size, 16px);
+    height: calc(var(--petal-size, 16px) * 0.78);
+    background: radial-gradient(circle at 30% 25%, #FF4D67 0%, #C8102E 52%, #6E0913 100%);
+    border-radius: 80% 0 80% 35% / 75% 15% 85% 40%;
+    opacity: var(--petal-opacity, 0.85);
+    box-shadow: 0 3px 8px rgba(54, 2, 7, 0.28);
+    transform: rotate(var(--start-rot, 0deg));
+    animation:
+        roseFall var(--fall-duration, 9s) linear var(--fall-delay, 0s) infinite,
+        roseSway var(--sway-duration, 3.4s) ease-in-out var(--fall-delay, 0s) infinite alternate;
+    will-change: transform, top;
+}
+
+@keyframes roseFall {
+    0% {
+        top: -36px;
+    }
+    100% {
+        top: 108vh;
+    }
+}
+
+@keyframes roseSway {
+    0% {
+        transform: translateX(0px) rotate(var(--start-rot, 0deg)) rotateY(0deg);
+    }
+    50% {
+        transform: translateX(var(--sway-x, 22px)) rotate(calc(var(--start-rot, 0deg) + 95deg)) rotateY(35deg);
+    }
+    100% {
+        transform: translateX(calc(var(--sway-x, 22px) * -1)) rotate(calc(var(--start-rot, 0deg) + 190deg)) rotateY(-25deg);
+    }
+}
+
+/* =========================================
+   SECTION WRAPPER
+========================================= */
+.cover-section,
+.section-box {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Background foto khusus section pertama (salam pembuka) */
+.section-box:first-of-type {
+    z-index: 7;
+}
+
+.section-box:first-of-type::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(62, 6, 12, 0.52), rgba(38, 3, 7, 0.62)),
+        url('bgeee.jpeg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Menutup efek kelopak bunga jatuh khusus di section pertama */
+.section-box:first-of-type::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(50, 4, 9, 0.08);
+    z-index: 8;
+    pointer-events: none;
+}
+
+/* =========================================
+   TOMBOL MUSIK
+========================================= */
+.music-btn {
+    position: fixed;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    right: max(20px, env(safe-area-inset-right));
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-card));
+    color: var(--bg-chili-dark);
+    border: 2px solid var(--cream);
+    font-size: 1.15rem;
+    cursor: pointer;
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease;
+}
+
+.music-btn:hover {
+    transform: scale(1.1);
+}
+
+/* =========================================
+   COVER SECTION (AMPLOP PEMBUKA)
+========================================= */
+.cover-section {
+    position: fixed;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background-color: var(--bg-chili-dark);
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(18, 3, 5, 0.68) 0%,
+            rgba(18, 3, 5, 0.24) 42%,
+            rgba(18, 3, 5, 0.78) 100%
+        ),
+        url('bgee.jpeg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.cover-section.fade-out-cover {
+    opacity: 0;
+    transform: translateY(-100%);
+    pointer-events: none;
+}
+
+.cover-content {
+    width: min(100%, 600px);
+    margin-inline: auto;
+    padding: 20px 16px;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.subtitle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--font-serif);
+    letter-spacing: 3.5px;
+    font-size: clamp(0.74rem, 2.2vw, 0.96rem);
+    color: var(--gold-bright);
+    font-weight: 700;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+    margin-bottom: 34px;
+}
+
+.subtitle::before,
+.subtitle::after {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: rgba(212, 175, 90, 0.78);
+}
+
+.main-title {
+    font-family: var(--font-script);
+    font-size: clamp(3.2rem, 9.2vw, 6rem);
+    color: var(--gold-bright);
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95), 0 1px 4px rgba(0, 0, 0, 0.85);
+    margin-bottom: 24px;
+    line-height: 1.15;
+    font-weight: 400;
+}
+
+.main-title .title-amp {
+    font-family: var(--font-script);
+    color: var(--gold);
+    margin: 0 8px;
+}
+
+.guest-label {
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--cream);
+    font-weight: 500;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    margin-bottom: 4px;
+}
+
+.guest-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+    color: var(--gold-bright);
+    font-weight: 700;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    margin: 0 0 18px;
+    letter-spacing: 0.8px;
+}
+
+/* =========================================
+   TOMBOL EMAS (BUTTONS)
+========================================= */
+.btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-card));
+    color: var(--bg-chili-dark);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    padding: 11px 24px;
+    border-radius: 50px;
+    border: 1.5px solid var(--cream);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    transition: all 0.3s ease;
+}
+
+.btn-gold:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(212, 175, 90, 0.45);
+}
+
+/* =========================================
+   LAYOUT & TYPOGRAPHY SECTIONS
+========================================= */
+.section-box {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 84px 0;
+    text-align: center;
+    border-bottom: 1px solid rgba(245, 227, 195, 0.16);
+}
+
+.container {
+    width: min(92%, 900px);
+    margin-inline: auto;
+    position: relative;
+    z-index: 10;
+}
+
+.section-title,
+h2.section-title {
+    font-family: var(--font-script);
+    font-size: clamp(3rem, 7.6vw, 5rem);
+    color: var(--gold-bright);
+    margin-bottom: 18px;
+    text-shadow: 0 1px 4px rgba(120, 114, 118, 0.35);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.body-text {
+    font-size: clamp(0.88rem, 2.2vw, 1.08rem);
+    color: var(--soft-white);
+    font-weight: 500;
+    text-shadow: 0 2px 9px rgba(0, 0, 0, 0.78);
+    max-width: 680px;
+    margin-inline: auto;
+}
+
+/* Salam */
+.arabic-salam {
+    font-size: clamp(1.3rem, 3.8vw, 2.2rem);
+    color: var(--gold-bright);
+    font-weight: 700;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82);
+    margin-bottom: 14px;
+}
+
+/* =========================================
+   MEMPELAI (1 PANEL PANJANG ESTETIK MERAH CABE)
+========================================= */
+.couple-grid {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 22px auto 0;
+    max-width: 440px;
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.62), rgba(110, 9, 19, 0.58));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 90, 0.8);
+    border-radius: 160px 160px 64px 64px;
+    padding: 72px 26px 44px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(245, 227, 195, 0.2);
+}
+
+@media (min-width: 768px) {
+    .couple-grid {
+        max-width: 520px;
+        padding: 78px 36px 48px;
+        border-radius: 180px 180px 72px 72px;
+    }
+}
+
+.couple-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 4px 10px;
+    width: 100%;
+    max-width: 250px;
+    margin-inline: auto;
+    box-shadow: none;
+}
+
+.couple-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 2.3vw, 1.38rem);
+    color: var(--gold-bright);
+    margin-bottom: 6px;
+    line-height: 1.35;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.parent-info {
+    font-size: clamp(0.8rem, 1.85vw, 0.9rem);
+    color: var(--cream);
+    font-weight: 400;
+    line-height: 1.55;
+    margin-bottom: 10px;
+}
+
+.ig-link {
+    display: inline-block;
+    color: var(--gold-bright);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.84rem;
+    border-bottom: 1px solid rgba(227, 190, 107, 0.7);
+    padding-bottom: 2px;
+}
+
+.ampersand {
+    font-family: var(--font-script);
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    color: var(--gold-bright);
+    line-height: 1;
+    margin: 2px 0;
+}
+
+/* =========================================
+   TURUT MENGUNDANG (KELUARGA - RAPAT & RATA KIRI WANITA)
+========================================= */
+.invited-card {
+    max-width: 460px;
+    margin: 24px auto 0;
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.62), rgba(110, 9, 19, 0.58));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 90, 0.8);
+    border-radius: 140px 140px 56px 56px;
+    padding: 46px 24px 38px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(245, 227, 195, 0.2);
+}
+
+@media (min-width: 768px) {
+    .invited-card {
+        max-width: 560px;
+        border-radius: 160px 160px 64px 64px;
+        padding: 50px 36px 42px;
+    }
+}
+
+.invited-group {
+    text-align: center;
+}
+
+.invited-group-title {
+    font-family: var(--font-serif);
+    font-size: clamp(0.92rem, 2.1vw, 1.1rem);
+    color: var(--gold-bright);
+    margin: 14px 0 6px;
+    letter-spacing: 0.8px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.invited-group-title:first-child {
+    margin-top: 0;
+}
+
+.invited-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.invited-list li {
+    font-size: clamp(0.79rem, 1.8vw, 0.9rem);
+    color: var(--cream);
+    line-height: 1.35;
+}
+
+.invited-list li span {
+    color: var(--gold-bright);
+    font-size: 0.92em;
+}
+
+.invited-group-title + .invited-list {
+    text-align: left;
+    max-width: 300px;
+    margin: 0 auto 12px;
+    padding: 2px 0 2px 12px;
+    border-left: 1.5px solid rgba(212, 175, 90, 0.65);
+}
+
+.invited-divider {
+    display: none;
+}
+
+/* =========================================
+   COUNTDOWN & ACARA
+========================================= */
+.date-highlight {
+    font-family: var(--font-serif);
+    font-size: clamp(0.95rem, 2.4vw, 1.4rem);
+    color: var(--gold-bright);
+    font-weight: 700;
+    text-shadow: 0 2px 9px rgba(0, 0, 0, 0.8);
+    letter-spacing: 1.5px;
+    margin-bottom: 26px;
+}
+
+.countdown-wrapper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto 32px;
+}
+
+.time-box {
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.62), rgba(110, 9, 19, 0.58));
+    backdrop-filter: blur(7px);
+    border: 1.5px solid rgba(212, 175, 90, 0.8);
+    border-radius: 999px;
+    padding: 16px 6px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(245, 227, 195, 0.18);
+}
+
+.time-box span {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 3.6vw, 2.1rem);
+    font-weight: 700;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.time-box small {
+    font-size: clamp(0.65rem, 1.8vw, 0.8rem);
+    color: var(--cream);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Akad Nikah & Resepsi: 1 kartu memanjang estetik dengan garis pemisah emas */
+.event-grid {
+    display: flex;
+    flex-direction: column;
+    max-width: 440px;
+    margin-inline: auto;
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.62), rgba(110, 9, 19, 0.58));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 90, 0.8);
+    border-radius: 36px;
+    padding: 10px 24px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(245, 227, 195, 0.2);
+}
+
+@media (min-width: 768px) {
+    .event-grid {
+        flex-direction: row;
+        align-items: stretch;
+        max-width: 760px;
+        padding: 18px 12px;
+        border-radius: 40px;
+    }
+}
+
+.event-card {
+    flex: 1;
+    background: transparent;
+    backdrop-filter: none;
+    border: none;
+    border-radius: 0;
+    padding: 24px 12px;
+    box-shadow: none;
+}
+
+.event-card + .event-card {
+    border-top: 1px solid rgba(212, 175, 90, 0.42);
+}
+
+@media (min-width: 768px) {
+    .event-card {
+        padding: 20px 24px;
+    }
+
+    .event-card + .event-card {
+        border-top: none;
+        border-left: 1px solid rgba(212, 175, 90, 0.42);
+    }
+}
+
+.card-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+    color: var(--gold-bright);
+    margin-bottom: 8px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.event-time {
+    color: var(--cream);
+    font-weight: 700;
+    font-size: clamp(0.85rem, 2vw, 0.98rem);
+    margin-bottom: 8px;
+}
+
+.event-card .body-text {
+    color: var(--cream);
+    font-weight: 400;
+    text-shadow: none;
+}
+
+/* =========================================
+   DOA PERNIKAHAN (ESTETIK KLASIK ELEGAN)
+========================================= */
+.quote-box {
+    max-width: 460px;
+    margin-inline: auto;
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.66), rgba(110, 9, 19, 0.62));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 90, 0.85);
+    border-radius: 170px 170px 58px 58px;
+    padding: 36px 26px 46px;
+    box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1px rgba(245, 227, 195, 0.28),
+        inset 0 0 0 5px rgba(155, 17, 30, 0.35),
+        inset 0 0 0 6px rgba(212, 175, 90, 0.25);
+}
+
+@media (min-width: 768px) {
+    .quote-box {
+        max-width: 580px;
+        padding: 42px 44px 52px;
+        border-radius: 190px 190px 68px 68px;
+    }
+}
+
+.quote-box .section-title,
+.quote-box h2.section-title {
+    position: relative;
+    color: var(--gold-bright);
+    font-size: clamp(2.5rem, 6.2vw, 4.1rem);
+    margin-top: 46px;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    text-shadow: 0 1px 4px rgba(120, 114, 118, 0.35);
+    font-weight: 600;
+}
+
+.quote-box .section-title::after,
+.quote-box h2.section-title::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 78px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(227, 190, 107, 0.85), transparent);
+}
+
+.arabic-doa {
+    font-size: clamp(1.15rem, 3vw, 1.85rem);
+    color: var(--gold-bright);
+    margin: 12px auto 14px;
+    line-height: 1.85;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.quote-box .body-text {
+    color: var(--cream);
+    font-size: clamp(0.84rem, 1.9vw, 1rem);
+    font-weight: 400;
+    text-shadow: none;
+    line-height: 1.72;
+    max-width: 390px;
+}
+
+.italic {
+    font-style: italic;
+}
+
+.hadith-source {
+    margin-top: 14px;
+    color: var(--gold-bright);
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 0.84rem;
+    letter-spacing: 0.6px;
+}
+
+/* =========================================
+   GOOGLE MAPS
+========================================= */
+.map-container {
+    width: 100%;
+    max-width: 700px;
+    height: 250px;
+    margin: 22px auto 26px;
+    border-radius: 36px;
+    overflow: hidden;
+    border: 1.5px solid rgba(212, 175, 90, 0.8);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+@media (min-width: 768px) {
+    .map-container {
+        height: 320px;
+    }
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* =========================================
+   HADIAH DIGITAL (1 PANEL PANJANG ESTETIK MERAH CABE)
+========================================= */
+.gift-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 22px auto 0;
+    max-width: 440px;
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.62), rgba(110, 9, 19, 0.58));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 90, 0.8);
+    border-radius: 160px 160px 64px 64px;
+    padding: 52px 26px 44px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(245, 227, 195, 0.2);
+}
+
+@media (min-width: 768px) {
+    .gift-grid {
+        max-width: 520px;
+        padding: 58px 36px 48px;
+        border-radius: 180px 180px 72px 72px;
+    }
+}
+
+.gift-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 4px 10px;
+    width: 100%;
+    box-shadow: none;
+}
+
+.bank-name {
+    font-family: var(--font-serif);
+    color: var(--gold-bright);
+    font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+    margin-bottom: 6px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.account-number,
+.account-number a,
+.section-box a[href^="tel:"] {
+    font-size: clamp(1.1rem, 3vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--soft-white) !important;
+    text-decoration: none !important;
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.account-holder {
+    font-size: clamp(0.8rem, 1.8vw, 0.88rem);
+    color: var(--cream);
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+.btn-copy {
+    background: rgba(212, 175, 90, 0.18);
+    border: 1.5px solid var(--gold-bright);
+    color: var(--gold-bright);
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    transition: all 0.3s ease;
+}
+
+.btn-copy:hover {
+    background: var(--gold-bright);
+    color: var(--bg-chili-dark);
+}
+
+/* =========================================
+   SECTION TERIMA KASIH (TANPA BUNGA JATUH DI ATASNYA)
+========================================= */
+.thankyou-section {
+    background-image: url('thx.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-bottom: none;
+    z-index: 7;
+}
+
+.thankyou-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(50, 4, 9, 0.4);
+    z-index: 8;
+}
+
+.thankyou-content {
+    position: relative;
+    z-index: 10;
+}
+
+.thankyou-content .section-title,
+.thankyou-content .body-text,
+.thankyou-content .kami-yang-berbahagia {
+    color: var(--cream);
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.thankyou-content .section-title {
+    color: var(--gold-bright);
+    text-shadow: 0 1px 4px rgba(120, 114, 118, 0.35);
+    font-weight: 600;
+}
+
+.salam-closing {
+    font-family: var(--font-serif);
+    color: var(--gold-bright);
+    font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+    margin: 20px 0 12px;
+}
+
+.kami-yang-berbahagia {
+    font-size: 0.88rem;
+    color: var(--cream);
+}
+
+.couple-closing {
+    font-family: var(--font-script);
+    font-size: clamp(2.4rem, 6.5vw, 4.5rem);
+    color: var(--gold-bright);
+    margin-top: 8px;
+}
+
+/* =========================================
+   GAP KIRI-KANAN 15% & FONT LEBIH KECIL (~4px) DI LAYAR HP (MAX 767px)
+========================================= */
+@media (max-width: 767px) {
+    .container,
+    .cover-content {
+        width: 70%;
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    .cover-content {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .subtitle {
+        font-size: clamp(0.56rem, 2.1vw, 0.68rem);
+        letter-spacing: 2.5px;
+        color: var(--gold-bright);
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+        margin-bottom: 38px;
+    }
+
+    .subtitle::before,
+    .subtitle::after {
+        width: 14px;
+        background: rgba(212, 175, 90, 0.78);
+    }
+
+    .main-title {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        font-size: clamp(2.55rem, 10.2vw, 3.45rem);
+        color: var(--gold-bright);
+        text-shadow: 0 3px 16px rgba(0, 0, 0, 0.95);
+        line-height: 1.02;
+        margin-bottom: 30px;
+    }
+
+    .main-title .title-amp {
+        font-size: 0.56em;
+        margin: 2px 0;
+        line-height: 1;
+        color: var(--gold);
+    }
+
+    .guest-label {
+        font-size: 0.62rem;
+        letter-spacing: 1.2px;
+        color: var(--cream);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+        margin-bottom: 2px;
+    }
+
+    .guest-name {
+        font-size: clamp(0.84rem, 3.4vw, 1.1rem);
+        color: var(--gold-bright);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+        margin: 0 0 16px;
+    }
+
+    h2.section-title {
+        font-size: clamp(2.15rem, 8.2vw, 3rem);
+        line-height: 1.22;
+        text-shadow: 0 1px 4px rgba(120, 114, 118, 0.35);
+        font-weight: 700;
+    }
+
+    .section-box:first-of-type h2.section-title {
+        font-size: clamp(1.55rem, 6vw, 2.2rem);
+        white-space: nowrap;
+    }
+
+    .arabic-salam {
+        font-size: clamp(1.05rem, 3.4vw, 1.5rem);
+    }
+
+    .arabic-doa {
+        font-size: clamp(0.95rem, 3vw, 1.35rem);
+    }
+
+    .body-text,
+    .quote-box .body-text,
+    .event-card .body-text {
+        font-size: clamp(0.74rem, 2.7vw, 0.86rem);
+    }
+
+    .couple-name {
+        font-size: clamp(0.84rem, 3.1vw, 1.05rem);
+    }
+
+    .parent-info,
+    .invited-list li,
+    .account-holder,
+    .kami-yang-berbahagia {
+        font-size: clamp(0.68rem, 2.5vw, 0.78rem);
+    }
+
+    .invited-group-title {
+        font-size: clamp(0.76rem, 2.8vw, 0.88rem);
+    }
+
+    .date-highlight,
+    .card-title,
+    .bank-name {
+        font-size: clamp(0.8rem, 3vw, 0.98rem);
+    }
+
+    .event-time {
+        font-size: clamp(0.72rem, 2.6vw, 0.85rem);
+    }
+
+    .account-number,
+    .account-number a,
+    .section-box a[href^="tel:"] {
+        font-size: clamp(0.88rem, 3.4vw, 1.1rem);
+        color: var(--soft-white) !important;
+        text-decoration: none !important;
+    }
+
+    .time-box span {
+        font-size: clamp(0.95rem, 3.6vw, 1.35rem);
+    }
+
+    .time-box small {
+        font-size: clamp(0.55rem, 2vw, 0.65rem);
+    }
+
+    .btn-copy,
+    .btn-gold {
+        font-size: clamp(0.7rem, 2.6vw, 0.8rem);
+    }
+
+    .couple-grid {
+        border-radius: 145px 145px 52px 52px;
+        padding: 62px 18px 34px;
+    }
+
+    .couple-card {
+        max-width: 220px;
+    }
+
+    .gift-grid {
+        border-radius: 145px 145px 52px 52px;
+        padding: 44px 18px 36px;
+    }
+
+    .quote-box {
+        border-radius: 145px 145px 46px 46px;
+        padding: 32px 18px 40px;
+    }
+
+    .quote-box .section-title,
+    .quote-box h2.section-title {
+        margin-top: 40px;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+    }
+
+    .hadith-source {
+        font-size: clamp(0.68rem, 2.4vw, 0.78rem);
+    }
+
+    .invited-card {
+        border-radius: 120px 120px 44px 44px;
+        padding: 40px 16px 32px;
+    }
+
+    .event-grid {
+        border-radius: 28px;
+        padding: 8px 16px;
+    }
+
+    .event-card {
+        padding: 18px 8px;
+    }
+
+    .countdown-wrapper {
+        gap: 6px;
+    }
+
+    .time-box {
+        padding: 14px 4px;
+        border-radius: 999px;
+    }
+
+    .map-container {
+        height: 200px;
+        border-radius: 28px;
+    }
+
+    .btn-gold {
+        padding: 9px 16px;
+    }
+
+    .music-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        right: max(14px, env(safe-area-inset-right));
+    }
+}
