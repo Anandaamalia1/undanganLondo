@@ -5,22 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>The Wedding of Rasyid &amp; Rahma</title>
 
-   <!-- Open Graph / Preview Link WhatsApp, Telegram & Media Sosial -->
+    <!-- Open Graph / Preview Link WhatsApp, Telegram & Media Sosial -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Undangan Pernikahan Rasyid &amp; Rahma">
-    <meta property="og:description" content="Minggu, 17 Januari 2027 di Medan. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada hari bahagia kami.">
-    <meta property="og:image" content="https://undangan-rasyidrahma.my.id/tb.jpeg">
-    <meta property="og:image:secure_url" content="https://undangan-rasyidrahma.my.id/tb.jpeg">
+    <meta property="og:title" content="The Wedding of Rasyid &amp; Rahma">
+    <meta property="og:description" content="Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada hari bahagia kami.">
+    <meta property="og:image" content="https://anandaamalia1.github.io/undangan/tb.jpeg">
+    <meta property="og:image:secure_url" content="https://anandaamalia1.github.io/undangan/tb.jpeg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://undangan-rasyidrahma.my.id/">
+    <meta property="og:url" content="https://anandaamalia1.github.io/undangan/">
 
     <!-- Twitter / Link Card Fallback -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="The Wedding of Rasyid &amp; Rahma — 17 Januari 2027">
-    <meta name="twitter:description" content="Minggu, 17 Januari 2027 di Medan. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada hari bahagia kami.">
-    <meta name="twitter:image" content="https://undangan-rasyidrahma.my.id/tb.jpeg">
+    <meta name="twitter:title" content="The Wedding of Rasyid &amp; Rahma">
+    <meta name="twitter:description" content="Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada hari bahagia kami.">
+    <meta name="twitter:image" content="https://anandaamalia1.github.io/undangan/tb.jpeg">
 
     <!-- Google Fonts: Cinzel, Great Vibes & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,7 @@
     <div id="rosePetals" class="rose-petals-layer" aria-hidden="true"></div>
 
     <!-- Tombol Musik Mengambang -->
-    <button id="musicBtn" class="music-btn" aria-label="Putar Musik">
+    <button type="button" id="musicBtn" class="music-btn" aria-label="Putar Musik">
         <i class="fas fa-compact-disc fa-spin"></i>
     </button>
     <audio id="bgMusic" loop>
@@ -58,7 +58,7 @@
             <h1 class="main-title">Rasyid &amp; Rahma</h1>
             <p class="guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</p>
             <h3 id="guestName" class="guest-name">Tamu Undangan</h3>
-            <button id="openInvitation" class="btn-gold">
+            <button type="button" id="openInvitation" class="btn-gold">
                 <i class="fas fa-envelope-open-text"></i> Buka Undangan
             </button>
         </div>
@@ -263,6 +263,74 @@
             </div>
         </section>
 
+        <!-- 8B. SECTION RESERVASI KEHADIRAN & UCAPAN -->
+        <section class="section-box" id="rsvp-section">
+            <div class="container">
+                <div class="sr-up">
+                    <h2 class="section-title">Reservasi &amp; Ucapan</h2>
+                    <p class="body-text">
+                        Konfirmasi kehadiran serta kirimkan doa dan ucapan terbaik untuk kami.
+                    </p>
+                </div>
+
+                <div class="rsvp-card sr-up">
+                    <form id="rsvpForm">
+                        <div class="rsvp-field">
+                            <label for="rsvpName">Nama Tamu</label>
+                            <input type="text" id="rsvpName" placeholder="Nama lengkap Anda" required>
+                        </div>
+
+                        <div class="rsvp-field">
+                            <label for="rsvpStatus">Konfirmasi Kehadiran</label>
+                            <select id="rsvpStatus" required>
+                                <option value="Hadir">Hadir</option>
+                                <option value="Masih Ragu">Masih Ragu</option>
+                                <option value="Tidak Hadir">Berhalangan Hadir</option>
+                            </select>
+                        </div>
+
+                        <div class="rsvp-field">
+                            <label for="rsvpMessage">Ucapan &amp; Doa</label>
+                            <textarea id="rsvpMessage" rows="3" placeholder="Tulis ucapan atau doa restu..." required></textarea>
+                        </div>
+
+                        <div class="rsvp-actions">
+                            <button type="submit" id="rsvpSubmitBtn" class="btn-gold">
+                                <i class="fas fa-paper-plane"></i> Kirim Ucapan
+                            </button>
+                            <button type="button" id="openCommentsPopup" class="btn-copy">
+                                <i class="far fa-comments"></i> Mode Popup (<span id="commentCountPopup">0</span>)
+                            </button>
+                        </div>
+                        <p id="rsvpFeedback" class="rsvp-feedback" aria-live="polite"></p>
+                    </form>
+
+                    <!-- FEED BUBBLE KOMEN GAYA SOSMED LANGSUNG DI BAWAH FORM -->
+                    <div class="comment-feed-wrap" aria-live="polite">
+                        <div class="comment-feed-header">
+                            <span>Ucapan &amp; Doa Tamu</span>
+                            <span class="comment-feed-count"><span id="commentCount">0</span> ucapan</span>
+                        </div>
+                        <div id="messageList" class="comment-feed-list"></div>
+                    </div>
+                </div>
+
+                <!-- POPUP KOMENTAR OPSIONAL -->
+                <div id="commentsModal" class="comment-modal hidden" role="dialog" aria-modal="true" aria-labelledby="commentsModalTitle">
+                    <div class="comment-modal-backdrop" id="closeCommentsBackdrop"></div>
+                    <div class="comment-modal-box">
+                        <div class="comment-modal-header">
+                            <h3 id="commentsModalTitle">Ucapan &amp; Konfirmasi Tamu</h3>
+                            <button type="button" id="closeCommentsModal" class="comment-close-btn" aria-label="Tutup popup">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div id="commentsModalList" class="comment-list"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- 9. SECTION UCAPAN TERIMA KASIH (BACKGROUND 1 FOTO PREWED REDUP) -->
         <section class="section-box thankyou-section">
             <div class="thankyou-overlay"></div>
@@ -281,6 +349,9 @@
     </main>
 
     <!-- Custom JS -->
-    <script src="script.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="script.js"></script>
+
 </body>
 </html>
