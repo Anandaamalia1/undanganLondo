@@ -149,7 +149,219 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 5. KELOPAK MAWAR JATUH OTOMATIS
     initRosePetals();
+
+    // 6. RESERVASI, FEED BUBBLE SOSMED DI BAWAH FORM & POPUP OPSIONAL
+    initRsvpFeed(guest);
 });
+
+function escapeHtml(text) {
+    if (!text) return "";
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function initRsvpFeed(guestFromUrl) {
+    const form = document.getElementById("rsvpForm");
+    const nameInput = document.getElementById("rsvpName");
+    const statusInput = document.getElementById("rsvpStatus");
+    const messageInput = document.getElementById("rsvpMessage");
+    const submitBtn = document.getElementById("rsvpSubmitBtn");
+    const feedbackEl = document.getElementById("rsvpFeedback");
+    const commentCountEl = document.getElementById("commentCount");
+    const commentCountPopupEl = document.getElementById("commentCountPopup");
+    const messageList = document.getElementById("messageList");
+    const modalList = document.getElementById("commentsModalList");
+
+    const modal = document.getElementById("commentsModal");
+    const openBtn = document.getElementById("openCommentsPopup");
+    const closeBtn = document.getElementById("closeCommentsModal");
+    const backdrop = document.getElementById("closeCommentsBackdrop");
+    const rsvpSection = document.getElementById("rsvp-section");
+
+    if (!form || !messageList) return;
+
+    if (guestFromUrl && nameInput && !nameInput.value) {
+        nameInput.value = guestFromUrl.replace(/\+/g, ' ').trim();
+    }
+
+    function toggleModal(show) {
+        if (!modal) return;
+        modal.classList.toggle("hidden", !show);
+    }
+
+    openBtn?.addEventListener("click", (e) => {
+        e.preventDefault();
+        toggleModal(true);
+    });
+    closeBtn?.addEventListener("click", (e) => {
+        e.preventDefault();
+        toggleModal(false);
+    });
+    backdrop?.addEventListener("click", () => toggleModal(false));
+
+    // Contoh bubble komen awal di preview lokal (kosongkan jadi [] saat produksi jika mau)
+    const demoComments = [
+        {
+            nama: "Kakak Sepupu",
+            kehadiran: "Hadir",
+            pesan: "Barakallahu lakuma ya Rasyid & Rahma, lancar sampai hari H!",
+            waktu: "19 Des 2026, 13:45"
+        },
+        {
+            nama: "Bulek Ita",
+            kehadiran: "Hadir",
+            pesan: "Semoga menjadi keluarga sakinah mawaddah warahmah.",
+            waktu: "19 Des 2026, 14:02"
+        }
+    ];
+
+    const LOCAL_KEY = "undangan_rasyid_rahma_feed_v1";
+    let memoryComments = [...demoComments];
+
+    function readLocalList() {
+        try {
+            const raw = localStorage.getItem(LOCAL_KEY);
+            if (!raw) return [...demoComments];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) && parsed.length ? parsed : [...demoComments];
+        } catch (_) {
+            return memoryComments;
+        }
+    }
+
+    function writeLocalEntry(entry) {
+        const updated = [entry, ...readLocalList()].slice(0, 100);
+        memoryComments = updated;
+        try {
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
+        } catch (_) {}
+        return updated;
+    }
+
+    function getInitial(name) {
+        const clean = (name || "T").trim();
+        return clean.charAt(0).toUpperCase() || "T";
+    }
+
+    function buildSosmedHtml(items) {
+        if (!items.length) {
+            return "<p class='comment-empty'>Belum ada ucapan. Jadilah yang pertama!</p>";
+        }
+
+        return items.map((item) => {
+            const safe = item || {};
+            const status = safe.kehadiran || "Hadir";
+            const badgeClass = status === "Hadir" ? "is-hadir" : "";
+
+            return `
+            <div class="sosmed-comment">
+                <div class="sosmed-avatar">${escapeHtml(getInitial(safe.nama))}</div>
+                <div class="sosmed-bubble">
+                    <div class="sosmed-meta">
+                        <span class="sosmed-name">${escapeHtml(safe.nama || "Tamu")}</span>
+                        <span class="sosmed-badge ${badgeClass}">${escapeHtml(status)}</span>
+                    </div>
+                    <p class="sosmed-text">${escapeHtml(safe.pesan || "")}</p>
+                    <small class="sosmed-time">${escapeHtml(safe.waktu || "")}</small>
+                </div>
+            </div>`;
+        }).join("");
+    }
+
+    function renderFeed(items) {
+        const countStr = String(items.length);
+        if (commentCountEl) commentCountEl.textContent = countStr;
+        if (commentCountPopupEl) commentCountPopupEl.textContent = countStr;
+
+        const html = buildSosmedHtml(items);
+        messageList.innerHTML = html;
+        if (modalList) modalList.innerHTML = html;
+    }
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDodeMu-wl1wMjFI8PAcA1LZEJZvxdCH0",
+        authDomain: "undangan-rasyid-rahma-2014a.firebaseapp.com",
+        databaseURL: "https://undangan-rasyid-rahma-2014a-default-rtdb.firebaseio.com",
+        projectId: "undangan-rasyid-rahma-2014a",
+        storageBucket: "undangan-rasyid-rahma-2014a.firebasestorage.app",
+        messagingSenderId: "45419528951",
+        appId: "1:45419528951:web:eba6859191e941bb23c9f2",
+        measurementId: "G-R8K005715L"
+    };
+
+    const hasFirebaseConfig =
+        typeof firebase !== "undefined" &&
+        Boolean(firebaseConfig.apiKey) &&
+        Boolean(firebaseConfig.databaseURL);
+
+    let commentsRef = null;
+
+    if (hasFirebaseConfig) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        commentsRef = firebase.database().ref("ucapan_rasyid_rahma");
+        commentsRef.on("value", (snapshot) => {
+            if (!snapshot.exists()) return renderFeed([]);
+            const data = snapshot.val() || {};
+            const items = Object.keys(data).reverse().map((k) => data[k]);
+            renderFeed(items);
+        });
+    } else {
+        memoryComments = readLocalList();
+        renderFeed(memoryComments);
+    }
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search + window.location.hash);
+        }
+
+        const nama = nameInput?.value.trim() || "";
+        const kehadiran = statusInput?.value || "Hadir";
+        const pesan = messageInput?.value.trim() || "";
+        if (!nama || !pesan) return;
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (feedbackEl) feedbackEl.textContent = "Mengirim...";
+
+        const now = new Date();
+        const waktu = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+            + ", " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+        const payload = { nama, kehadiran, pesan, waktu };
+
+        const finishLocal = (msg) => {
+            const updated = writeLocalEntry(payload);
+            renderFeed(updated);
+            if (messageInput) messageInput.value = "";
+            if (feedbackEl) feedbackEl.textContent = msg;
+            messageList.scrollTop = 0;
+            rsvpSection?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        if (commentsRef) {
+            commentsRef.push(payload)
+                .then(() => {
+                    if (messageInput) messageInput.value = "";
+                    if (feedbackEl) feedbackEl.textContent = "Ucapanmu sudah tampil di bawah!";
+                    messageList.scrollTop = 0;
+                })
+                .catch(() => finishLocal("Tersimpan di preview lokal (cek Rules Firebase)."))
+                .finally(() => {
+                    if (submitBtn) submitBtn.disabled = false;
+                });
+        } else {
+            finishLocal("Ucapanmu sudah tampil di bawah (mode lokal).");
+            if (submitBtn) submitBtn.disabled = false;
+        }
+    });
+}
 
 function initRosePetals() {
     const layer = document.getElementById('rosePetals');
@@ -187,7 +399,7 @@ function initRosePetals() {
     }
 }
 
-// 6. FUNGSI SALIN NOMOR REKENING (KOMPATIBEL FILE:// & HTTPS)
+// 7. FUNGSI SALIN NOMOR REKENING (KOMPATIBEL FILE:// & HTTPS)
 function fallbackCopyText(text) {
     const textarea = document.createElement('textarea');
     textarea.value = text;
@@ -238,3 +450,5 @@ function copyText(elementId, btnElement) {
         }, 2000);
     }).catch(() => {});
 }
+
+window.copyText = copyText;
