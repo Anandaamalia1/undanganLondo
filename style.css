@@ -809,6 +809,281 @@ h2.section-title {
 }
 
 /* =========================================
+   RESERVASI KEHADIRAN, FEED SOSMED & POPUP
+========================================= */
+.rsvp-card {
+    max-width: 520px;
+    margin: 22px auto 0;
+    background: linear-gradient(180deg, rgba(155, 17, 30, 0.66), rgba(110, 9, 19, 0.62));
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(212, 175, 90, 0.85);
+    border-radius: 36px;
+    padding: 32px 24px;
+    text-align: left;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(245, 227, 195, 0.2);
+}
+
+.rsvp-field {
+    margin-bottom: 14px;
+}
+
+.rsvp-field label {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    color: var(--gold-bright);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.rsvp-field input,
+.rsvp-field select,
+.rsvp-field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(212, 175, 90, 0.65);
+    background: rgba(45, 2, 7, 0.55);
+    color: var(--soft-white);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.rsvp-field input:focus,
+.rsvp-field select:focus,
+.rsvp-field textarea:focus {
+    border-color: var(--gold-bright);
+}
+
+.rsvp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+.rsvp-feedback {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--gold-bright);
+    min-height: 20px;
+}
+
+/* Feed bubble komentar gaya sosmed langsung di bawah form */
+.comment-feed-wrap {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(212, 175, 90, 0.35);
+}
+
+.comment-feed-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    color: var(--gold-bright);
+}
+
+.comment-feed-count {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: var(--cream);
+    background: rgba(45, 2, 7, 0.65);
+    border: 1px solid rgba(212, 175, 90, 0.45);
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* Tampil ~2 bubble di awal, sisanya di-scroll */
+.comment-feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 212px;
+    max-height: 212px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(227, 190, 107, 0.7) rgba(45, 2, 7, 0.35);
+}
+
+.comment-feed-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+.comment-feed-list::-webkit-scrollbar-track {
+    background: rgba(45, 2, 7, 0.35);
+    border-radius: 999px;
+}
+
+.comment-feed-list::-webkit-scrollbar-thumb {
+    background: rgba(227, 190, 107, 0.72);
+    border-radius: 999px;
+}
+
+.sosmed-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.sosmed-avatar {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-card));
+    color: var(--bg-chili-dark);
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--cream);
+    margin-top: 2px;
+}
+
+.sosmed-bubble {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: rgba(34, 2, 6, 0.78);
+    border: 1px solid rgba(212, 175, 90, 0.42);
+    border-radius: 4px 16px 16px 16px;
+    padding: 10px 13px;
+}
+
+.sosmed-bubble::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 10px;
+    border-width: 5px 6px 5px 0;
+    border-style: solid;
+    border-color: transparent rgba(212, 175, 90, 0.42) transparent transparent;
+}
+
+.sosmed-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.sosmed-name {
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--gold-bright);
+}
+
+.sosmed-badge {
+    font-size: 0.68rem;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(212, 175, 90, 0.18);
+    color: var(--cream);
+    border: 1px solid rgba(212, 175, 90, 0.45);
+}
+
+.sosmed-badge.is-hadir {
+    background: rgba(46, 125, 50, 0.35);
+    border-color: rgba(165, 214, 167, 0.6);
+    color: #E8F5E9;
+}
+
+.sosmed-text {
+    font-size: 0.85rem;
+    color: var(--soft-white);
+    line-height: 1.48;
+    word-break: break-word;
+}
+
+.sosmed-time {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.7rem;
+    color: rgba(245, 227, 195, 0.72);
+}
+
+/* Popup modal opsional */
+.comment-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.comment-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 2, 4, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.comment-modal-box {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 520px);
+    max-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #8E0E1A, #5E0B16);
+    border: 1.5px solid var(--gold-bright);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+}
+
+.comment-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(212, 175, 90, 0.35);
+}
+
+.comment-modal-header h3 {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    color: var(--gold-bright);
+}
+
+.comment-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--cream);
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+
+.comment-list {
+    padding: 18px 20px 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comment-empty {
+    text-align: center;
+    color: var(--cream);
+    font-size: 0.86rem;
+}
+
+/* =========================================
    SECTION TERIMA KASIH (TANPA BUNGA JATUH DI ATASNYA)
 ========================================= */
 .thankyou-section {
@@ -1042,6 +1317,54 @@ h2.section-title {
 
     .event-card {
         padding: 18px 8px;
+    }
+
+    .rsvp-card {
+        border-radius: 28px;
+        padding: 24px 16px;
+    }
+
+    .rsvp-field label {
+        font-size: 0.74rem;
+    }
+
+    .rsvp-field input,
+    .rsvp-field select,
+    .rsvp-field textarea {
+        font-size: 0.8rem;
+        padding: 9px 12px;
+        border-radius: 14px;
+    }
+
+    .comment-feed-list {
+        height: 192px;
+        max-height: 192px;
+        gap: 8px;
+        padding-right: 4px;
+    }
+
+    .sosmed-avatar {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        font-size: 0.75rem;
+    }
+
+    .sosmed-bubble {
+        padding: 9px 11px;
+        border-radius: 4px 14px 14px 14px;
+    }
+
+    .sosmed-name {
+        font-size: 0.78rem;
+    }
+
+    .sosmed-text {
+        font-size: 0.79rem;
+    }
+
+    .comment-modal-box {
+        border-radius: 22px;
     }
 
     .countdown-wrapper {
